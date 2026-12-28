@@ -1,9 +1,9 @@
 {
-  "status": "ok",
+  "status": "unknown",
   "title": "「육성」 보상 2배 캠페인",
   "start_kst": "2026-12-03T12:00:00+09:00",
   "end_kst": "2027-01-18T11:59:00+09:00",
   "source_url": "https://pf.kakao.com/_DzxjIb/contents/posts/115369956",
-  "last_checked_utc": null,
-  "note": "초기 공지 데이터. 정기 업데이트 실행 시 공개 공식 채널 공지에서 다시 확인합니다."
+  "last_checked_utc": "2026-12-28T07:45:21.126029+00:00",
+  "note": "자동 확인 실패. 자동 적용하지 않습니다. 오류: 공개 공지에서 캠페인명과 기간을 찾지 못했습니다."
 }
