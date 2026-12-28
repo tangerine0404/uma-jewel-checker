@@ -86,10 +86,10 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
   </section>
 </main>
 <script>
-const DEFAULT_AVATAR="https://umamusume.wikiru.jp/attach2/EFBCBBE383AFE382A4E383ABE38389E38388E38383E38397E382AEE382A2EFBCBDE382A6E382AAE38383E382AB_EFBCBBE383AFE382A4E383ABE38389E38388E38383E38397E382AEE382A2EFBCBDE382A6E382AAE38383E382AB5F6D696E695F302E706E67.png";
+const DEFAULT_AVATAR="https://media.gametora.com/umamusume/characters/chibi/100801_0010.png";
 const $ = id => document.getElementById(id);
 const profileImage=$('profileImage'), profileImageInput=$('profileImageInput');
-try{profileImage.src=localStorage.getItem('uma-jewel-avatar-v1')||DEFAULT_AVATAR;}catch(e){profileImage.src=DEFAULT_AVATAR;}
+try{profileImage.src=localStorage.getItem('uma-jewel-avatar-v2')||DEFAULT_AVATAR;}catch(e){profileImage.src=DEFAULT_AVATAR;}
 profileImage.addEventListener('click',()=>profileImageInput.click());
 profileImageInput.addEventListener('change',()=>{
   const file=profileImageInput.files&&profileImageInput.files[0];
@@ -99,9 +99,9 @@ profileImageInput.addEventListener('change',()=>{
   reader.onload=()=>{
     const image=new Image();
     image.onload=()=>{
-      // 원본 비율은 유지하고 정사각형 프레임 안에서 object-fit:cover로 잘라 보여줍니다.
+      // 원본 비율을 유지하며 투명 배경 이미지를 그대로 표시합니다.
       const data=reader.result;
-      try{localStorage.setItem('uma-jewel-avatar-v1',data);profileImage.src=data;}
+      try{localStorage.setItem('uma-jewel-avatar-v2',data);profileImage.src=data;}
       catch(e){alert('이미지를 저장하지 못했습니다. 더 작은 이미지를 선택해 주세요.');}
     };
     image.src=reader.result;
