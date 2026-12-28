@@ -3,17 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#171522">
+<meta name="theme-color" content="#f5f9ef">
 <title>우마무스메 육성 쥬얼 체크</title>
 <style>
-:root{color-scheme:dark;--bg:#111019;--panel:#1d1b29;--panel2:#272435;--text:#f6f3ff;--muted:#aaa5bb;--accent:#d9a7ff;--green:#83e0b2;--line:#393548}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#29213a 0,#111019 58%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:28px 16px}
+:root{color-scheme:light;--bg:#f5f9ef;--panel:#ffffff;--panel2:#f0f6e7;--text:#293629;--muted:#74816d;--accent:#a9d94d;--green:#5b9f3a;--line:#dce8cf}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fafff3 0,#f2f7e9 58%,#edf4e3 100%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:28px 16px}
 main{width:min(100%,520px);margin:0 auto}.top{text-align:center;margin:12px 0 24px}.gem{font-size:34px}.top h1{font-size:24px;margin:7px 0}.top p{color:var(--muted);font-size:13px;margin:0}
-.card{background:rgba(29,27,41,.96);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 12px 35px #0003}
-h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:flex;align-items:center;gap:11px;padding:12px 13px;background:var(--panel2);border-radius:12px;cursor:pointer;font-size:14px}.check input{width:18px;height:18px;accent-color:#c78af5}
+.card{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #526b3212}
+h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:flex;align-items:center;gap:11px;padding:12px 13px;background:var(--panel2);border-radius:12px;cursor:pointer;font-size:14px}.check input{width:18px;height:18px;accent-color:#8fbe3c}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:var(--panel2);border-radius:14px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:29px;margin-top:3px}.stat em{font-style:normal;font-size:12px;color:var(--muted)}
-.big{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.big strong{font-size:34px}.big span{color:var(--muted);font-size:13px}.track{height:12px;background:#393548;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#9a6be0,#83e0b2);border-radius:99px;transition:width .2s}.under{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
-.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:14px;cursor:pointer;color:#171321;background:var(--accent)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{color:#ffb7c1;border-color:#70414c}.btn:disabled{opacity:.35;cursor:not-allowed}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin:13px 2px 0}.bottom{display:flex;gap:9px;margin-top:12px}.bottom .btn{flex:1;padding:11px;font-size:12px}.notice{min-height:18px;color:var(--green);font-size:12px;margin-top:10px}
+.big{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.big strong{font-size:34px}.big span{color:var(--muted);font-size:13px}.track{height:12px;background:#e3ecd7;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b5dc62,#69ad43);border-radius:99px;transition:width .2s}.under{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:14px;cursor:pointer;color:#26351d;background:var(--accent)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{color:#b64e55;border-color:#e8bfc0}.btn:disabled{opacity:.35;cursor:not-allowed}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin:13px 2px 0}.bottom{display:flex;gap:9px;margin-top:12px}.bottom .btn{flex:1;padding:11px;font-size:12px}.notice{min-height:18px;color:var(--green);font-size:12px;margin-top:10px}
 @media(max-width:380px){.card{padding:16px}.stat strong{font-size:25px}.top h1{font-size:21px}}
 </style>
 </head>
