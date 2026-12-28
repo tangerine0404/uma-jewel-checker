@@ -215,7 +215,7 @@ function render(){
   const r=reward(),c=cap(),left=Math.max(0,c-state.total),pct=Math.min(100,state.total/c*100);
   $('reward').textContent=r;$('cap').textContent=c;$('won').textContent=`💎 쥬얼 획득 (+${r})`;
   $('total').textContent=state.total;$('fraction').textContent=`/ ${c}`;$('remaining').textContent=left;
-  $('percent').textContent=`진행률 ${pct.toFixed(1)}%`;$('fill').style.width=pct+'%';$('races').textContent=state.races+'회';
+  $('percent').textContent=`진행률 ${pct.toFixed(1)}%`;$('fill').style.width=pct+'%'
   $('won').disabled=left===0;$('undo').disabled=!state.history.length;
   save();
 }
@@ -264,8 +264,8 @@ function manualAdd(){
 }
 $('manualAdd').addEventListener('click',manualAdd);
 $('manualAmount').addEventListener('keydown',e=>{if(e.key==='Enter')manualAdd()});
-$('undo').addEventListener('click',()=>{const last=state.history.pop();if(!last)return;state.total=Math.max(0,state.total-last.amount);state.races=Math.max(0,state.races-1);$('notice').textContent='마지막 레이스 기록을 취소했습니다.';render()});
-$('reset').addEventListener('click',()=>{if(!confirm('획득량과 레이스 기록을 모두 초기화할까요?'))return;state.total=0;state.races=0;state.history=[];$('notice').textContent='기록을 초기화했습니다.';render()});
+$('undo').addEventListener('click',()=>{const last=state.history.pop();if(!last)return;state.total=Math.max(0,state.total-last.amount);state.races=Math.max(0,state.races-1);$('notice').textContent='마지막 쥬얼 기록을 취소했습니다.';render()});
+$('reset').addEventListener('click',()=>{if(!confirm('쥬얼 획득 기록을 모두 초기화할까요?'))return;state.total=0;state.races=0;state.history=[];$('notice').textContent='기록을 초기화했습니다.';render()});
 render();
 </script>
 </body>
