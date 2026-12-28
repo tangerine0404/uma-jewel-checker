@@ -156,7 +156,7 @@ function renderSupportCards(){
   const rows=supportCards.filter(card=>Number(card.fan)>=20).map((card,index)=>({...card,_order:index}));
   rows.sort((a,b)=>{
     const value=sort==='rarity'?((Number(b.fan)-Number(a.fan))||(Number(b.rarityRank)-Number(a.rarityRank))||(Number(Boolean(a.group))-Number(Boolean(b.group)))||((officialOrderIndex.get(a.name)??9999)-(officialOrderIndex.get(b.name)??9999))):
-      ((Number(b.fan)-Number(a.fan))||(Number(b[sort]||0)-Number(a[sort]||0)));
+      ((Number(b[sort]||0)-Number(a[sort]||0))||(Number(b.fan)-Number(a.fan)));
     return value||a._order-b._order;
   });
   if(!rows.length){
