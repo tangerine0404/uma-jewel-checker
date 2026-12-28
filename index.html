@@ -113,13 +113,13 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <div class="sort-controls">
         <label for="fanSort">정렬 기준</label>
         <select id="fanSort" aria-label="카드 정렬 기준">
-          <option value="default">팬 보너스순 → 레어도순</option>
+          <option value="default">레어도순 정렬</option>
           <option value="race">레이스 보너스순</option>
-          <option value="speed">스피드 보너스순</option>
-          <option value="stamina">스태미나 보너스순</option>
-          <option value="power">파워 보너스순</option>
-          <option value="guts">근성 보너스순</option>
-          <option value="wisdom">지능 보너스순</option>
+          <option value="speed">초기 스피드 보너스순</option>
+          <option value="stamina">초기 스태미나 보너스순</option>
+          <option value="power">초기 파워 보너스순</option>
+          <option value="guts">초기 근성 보너스순</option>
+          <option value="wisdom">초기 지능 보너스순</option>
         </select>
       </div>
       <div id="supportCardList" class="support-grid">
@@ -136,6 +136,7 @@ document.querySelectorAll('.tab-button').forEach(button=>{
     document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
   });
 });
+const $ = id => document.getElementById(id);
 const fanSort=$('fanSort');
 fanSort.addEventListener('change',()=>renderSupportCards());
 const supportCards=[]; // 공식 한섭 카드 데이터가 추가되면 이 배열을 기준으로 필터·정렬합니다.
@@ -144,7 +145,7 @@ function renderSupportCards(){
   const sort=fanSort.value;
   const rows=supportCards.filter(card=>Number(card.fan)>=20).map((card,index)=>({...card,_order:index}));
   rows.sort((a,b)=>{
-    const value=sort==='default'?(Number(b.fan)-Number(a.fan)||Number(b.rarityRank)-Number(a.rarityRank)):
+    const value=sort==='default'?((Number(b.fan)===30?1:0)-(Number(a.fan)===30?1:0)||Number(b.rarityRank)-Number(a.rarityRank)||Number(b.fan)-Number(a.fan)):
       Number(b[sort]||0)-Number(a[sort]||0);
     return value||a._order-b._order;
   });
@@ -160,7 +161,6 @@ function renderSupportCards(){
 }
 renderSupportCards();
 const DEFAULT_AVATAR="https://media.gametora.com/umamusume/characters/chibi/100801_0011.png";
-const $ = id => document.getElementById(id);
 const profileImage=$('profileImage'), profileImageInput=$('profileImageInput');
 try{profileImage.src=localStorage.getItem('uma-jewel-avatar-v3')||DEFAULT_AVATAR;}catch(e){profileImage.src=DEFAULT_AVATAR;}
 profileImage.addEventListener('click',()=>profileImageInput.click());
