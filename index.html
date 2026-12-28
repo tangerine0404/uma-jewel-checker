@@ -30,7 +30,15 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <div id="autoDetail" style="font-size:12px;color:var(--muted);margin-top:6px">공식 공지의 개최 기간을 확인합니다.</div>
     </div>
     <label class="check"><input id="manualDouble" type="checkbox"> 2배 이벤트 수동 적용 (자동 확인이 안 될 때)</label>
-      <label class="check"><input id="monthly" type="checkbox"> 먼슬리 우마 적용</label>
+      <div class="check" style="display:block;cursor:default">
+        <b>먼슬리 우마 구매일</b>
+        <div style="display:flex;gap:9px;align-items:center;margin-top:9px">
+          <input id="monthlyPurchaseDate" type="date" aria-label="먼슬리 우마 구매일"
+            style="min-width:0;flex:1;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px;color:var(--text);font:inherit">
+          <button class="btn secondary" id="clearMonthly" style="padding:10px 12px;white-space:nowrap">해제</button>
+        </div>
+        <div id="monthlyInfo" style="font-size:12px;color:var(--muted);margin-top:8px">구매일을 입력하면 이용 기간을 자동 계산합니다.</div>
+      </div>
     </div>
     <div class="stats">
       <div class="stat"><small>레이스당 획득량</small><strong id="reward">5</strong><em>쥬얼</em></div>
@@ -69,7 +77,7 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let state = {manualDouble:false,monthly:false,total:0,races:0,history:[],dailyKey:null};
+let state = {manualDouble:false,monthly:false,monthlyPurchaseDate:"",total:0,races:0,history:[],dailyKey:null};
 let campaign = {status:"unknown",active:false};
 try { const saved=JSON.parse(localStorage.getItem('uma-jewel-check-v1')); if(saved) state={...state,...saved}; } catch(e){}
 function kstDailyKey(){
@@ -88,13 +96,62 @@ function resetIfNewDay(){
   return false;
 }
 resetIfNewDay();
+function kstToday(){
+  return new Date(Date.now()+9*60*60*1000).toISOString().slice(0,10);
+}
+function kstTimestamp(year,month,day,hour=5){
+  return Date.UTC(year,month-1,day,hour)-9*60*60*1000;
+}
+function monthlyPeriod(dateText){
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateText||"")) return null;
+  const [year,month,day]=dateText.split("-").map(Number);
+  const check=new Date(Date.UTC(year,month-1,day));
+  if(check.getUTCFullYear()!==year||check.getUTCMonth()!==month-1||check.getUTCDate()!==day) return null;
+  const monthIndex=month; // 다음 달의 0부터 시작하는 월 인덱스
+  const endYear=year+Math.floor(monthIndex/12);
+  const endMonth=monthIndex%12+1;
+  const lastDay=new Date(Date.UTC(endYear,endMonth,0)).getUTCDate();
+  const anniversaryDay=Math.min(day,lastDay);
+  const start=kstTimestamp(year,month,day,5);
+  const end=kstTimestamp(endYear,endMonth,anniversaryDay+1,5);
+  return {start,end,anniversaryYear:endYear,anniversaryMonth:endMonth,anniversaryDay};
+}
+function monthlyActive(){
+  const period=monthlyPeriod(state.monthlyPurchaseDate);
+  const now=Date.now();
+  return Boolean(period&&now>=period.start&&now<period.end);
+}
+function monthlyDateLabel(period){
+  const d=new Date(Date.UTC(period.anniversaryYear,period.anniversaryMonth-1,period.anniversaryDay));
+  return d.toISOString().slice(0,10).replaceAll("-",".");
+}
 function doubleActive(){return Boolean(campaign.active || state.manualDouble)}
 function reward(){return 5*(1+Number(doubleActive())+Number(state.monthly))}
 function cap(){return 100*(1+Number(doubleActive()||state.monthly)+Number(doubleActive()&&state.monthly))}
 function save(){try{localStorage.setItem('uma-jewel-check-v1',JSON.stringify(state))}catch(e){}}
 function render(){
   resetIfNewDay();
-  $('manualDouble').checked=state.manualDouble;$('monthly').checked=state.monthly;
+  $('manualDouble').checked=state.manualDouble;
+  state.monthly=monthlyActive();
+  $('monthlyPurchaseDate').value=state.monthlyPurchaseDate||"";
+  const monthlyPeriodData=monthlyPeriod(state.monthlyPurchaseDate);
+  const monthlyInfo=$('monthlyInfo');
+  if(!state.monthlyPurchaseDate){
+    monthlyInfo.textContent="구매일을 입력하면 이용 기간을 자동 계산합니다.";
+    monthlyInfo.style.color="var(--muted)";
+  } else if(!monthlyPeriodData){
+    monthlyInfo.textContent="올바른 구매일을 선택해 주세요.";
+    monthlyInfo.style.color="#b64e55";
+  } else if(Date.now()<monthlyPeriodData.start){
+    monthlyInfo.textContent="선택한 구매일이 아직 지나지 않았습니다.";
+    monthlyInfo.style.color="var(--muted)";
+  } else if(state.monthly){
+    monthlyInfo.textContent=`이용 중 · ${monthlyDateLabel(monthlyPeriodData)} 다음 날 오전 5:00에 만료됩니다.`;
+    monthlyInfo.style.color="var(--green)";
+  } else {
+    monthlyInfo.textContent=`이용 기간 만료 · ${monthlyDateLabel(monthlyPeriodData)}까지 유효했습니다.`;
+    monthlyInfo.style.color="var(--muted)";
+  }
   const status=$('autoStatus'), detail=$('autoDetail');
   if(campaign.status==="ok"){
     status.textContent=campaign.active?"이벤트 진행 중":"진행 중인 이벤트 없음";
@@ -134,7 +191,9 @@ loadCampaign();
 // 페이지를 켜 둔 경우에도 KST 오전 5시 이후 자동 초기화
 setInterval(()=>{if(resetIfNewDay())render();},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && resetIfNewDay())render();});
-$('monthly').addEventListener('change',e=>{state.monthly=e.target.checked;render()});
+$('monthlyPurchaseDate').addEventListener('change',e=>{state.monthlyPurchaseDate=e.target.value;state.monthly=monthlyActive();$('notice').textContent=state.monthly?'먼슬리 우마 이용 기간을 적용했습니다.':'구매일을 확인해 주세요.';render()});
+$('clearMonthly').addEventListener('click',()=>{state.monthlyPurchaseDate="";state.monthly=false;$('notice').textContent='먼슬리 우마 적용을 해제했습니다.';render()});
+setInterval(()=>{const active=monthlyActive();if(active!==state.monthly){state.monthly=active;render();}},30000);
 $('won').addEventListener('click',()=>record(reward()));
 $('missed').addEventListener('click',()=>record(0));
 function manualAdd(){
