@@ -99,12 +99,8 @@ profileImageInput.addEventListener('change',()=>{
   reader.onload=()=>{
     const image=new Image();
     image.onload=()=>{
-      const canvas=document.createElement('canvas'), size=320;
-      canvas.width=size;canvas.height=size;
-      const ctx=canvas.getContext('2d'), scale=Math.max(size/image.width,size/image.height);
-      const w=image.width*scale,h=image.height*scale;
-      ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);
-      const data=canvas.toDataURL('image/jpeg',0.82);
+      // 원본 비율은 유지하고 정사각형 프레임 안에서 object-fit:cover로 잘라 보여줍니다.
+      const data=reader.result;
       try{localStorage.setItem('uma-jewel-avatar-v1',data);profileImage.src=data;}
       catch(e){alert('이미지를 저장하지 못했습니다. 더 작은 이미지를 선택해 주세요.');}
     };
