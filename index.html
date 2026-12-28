@@ -69,14 +69,31 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
 </main>
 <script>
 const $ = id => document.getElementById(id);
-let state = {manualDouble:false,monthly:false,total:0,races:0,history:[]};
+let state = {manualDouble:false,monthly:false,total:0,races:0,history:[],dailyKey:null};
 let campaign = {status:"unknown",active:false};
 try { const saved=JSON.parse(localStorage.getItem('uma-jewel-check-v1')); if(saved) state={...state,...saved}; } catch(e){}
+function kstDailyKey(){
+  // KST 기준 오전 5시를 하루의 시작으로 계산합니다.
+  const now = new Date(Date.now() + 9*60*60*1000 - 5*60*60*1000);
+  return now.toISOString().slice(0,10);
+}
+function resetIfNewDay(){
+  const key=kstDailyKey();
+  if(state.dailyKey===null){state.dailyKey=key;save();return false;}
+  if(state.dailyKey!==key){
+    state.total=0;state.races=0;state.history=[];state.dailyKey=key;save();
+    $('notice').textContent='오전 5시가 지나 오늘의 기록을 초기화했습니다.';
+    return true;
+  }
+  return false;
+}
+resetIfNewDay();
 function doubleActive(){return Boolean(campaign.active || state.manualDouble)}
 function reward(){return 5*(1+Number(doubleActive())+Number(state.monthly))}
 function cap(){return 100*(1+Number(doubleActive()||state.monthly)+Number(doubleActive()&&state.monthly))}
 function save(){try{localStorage.setItem('uma-jewel-check-v1',JSON.stringify(state))}catch(e){}}
 function render(){
+  resetIfNewDay();
   $('manualDouble').checked=state.manualDouble;$('monthly').checked=state.monthly;
   const status=$('autoStatus'), detail=$('autoDetail');
   if(campaign.status==="ok"){
@@ -114,6 +131,9 @@ async function loadCampaign(){
   render();
 }
 loadCampaign();
+// 페이지를 켜 둔 경우에도 KST 오전 5시 이후 자동 초기화
+setInterval(()=>{if(resetIfNewDay())render();},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden && resetIfNewDay())render();});
 $('monthly').addEventListener('change',e=>{state.monthly=e.target.checked;render()});
 $('won').addEventListener('click',()=>record(reward()));
 $('missed').addEventListener('click',()=>record(0));
