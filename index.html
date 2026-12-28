@@ -60,7 +60,6 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
     <h2>획득한 쥬얼 기록</h2>
     <div class="actions">
       <button class="btn" id="won">💎 쥬얼 획득 (+5)</button>
-      <button class="btn secondary" id="missed">획득 안 함 (0)</button>
     </div>
     <div style="margin-top:17px;padding-top:16px;border-top:1px solid var(--line)">
       <h2 style="margin-bottom:10px">쥬얼 직접 입력</h2>
@@ -76,7 +75,7 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <button class="btn secondary" id="undo">마지막 기록 취소</button>
       <button class="btn secondary danger" id="reset">전체 초기화</button>
     </div>
-    <p class="foot">쥬얼을 획득한 레이스는 ‘쥬얼 획득’, 획득하지 못한 레이스는 ‘획득 안 함’을 눌러주세요. 설정과 기록은 이 브라우저에 자동 저장됩니다.</p>
+    <p class="foot">획득한 쥬얼만 기록해 주세요. 설정과 기록은 이 브라우저에 자동 저장됩니다.</p>
   </section>
 </main>
 <script>
@@ -189,7 +188,7 @@ function render(){
   $('reward').textContent=r;$('cap').textContent=c;$('won').textContent=`💎 쥬얼 획득 (+${r})`;
   $('total').textContent=state.total;$('fraction').textContent=`/ ${c}`;$('remaining').textContent=left;
   $('percent').textContent=`진행률 ${pct.toFixed(1)}%`;$('fill').style.width=pct+'%';$('races').textContent=state.races+'회';
-  $('won').disabled=left===0;$('missed').disabled=left===0;$('undo').disabled=!state.history.length;
+  $('won').disabled=left===0;$('undo').disabled=!state.history.length;
   save();
 }
 function record(amount){
@@ -219,7 +218,6 @@ $('monthlyNextRenewal').addEventListener('change',e=>{state.monthlyNextRenewal=e
 $('clearMonthly').addEventListener('click',()=>{state.monthlyPurchaseDate="";state.monthly=false;state.monthlyNextRenewal=false;$('notice').textContent='먼슬리 우마 적용을 해제했습니다.';render()});
 setInterval(()=>{const active=monthlyActive();if(active!==state.monthly){state.monthly=active;render();}},30000);
 $('won').addEventListener('click',()=>record(reward()));
-$('missed').addEventListener('click',()=>record(0));
 function manualAdd(){
   const input=$('manualAmount');
   const amount=Number(input.value);
