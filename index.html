@@ -113,7 +113,6 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <div class="sort-controls">
         <label for="fanSort">정렬 기준</label>
         <select id="fanSort" aria-label="카드 정렬 기준">
-          <option value="default">공식 캐릭터 순서</option>
           <option value="rarity">레어도순 정렬</option>
           <option value="race">레이스 보너스순</option>
           <option value="speed">초기 스피드 보너스순</option>
@@ -126,7 +125,7 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <div id="supportCardList" class="support-grid">
         <div class="empty-support">서포트 카드 목록을 불러오는 중입니다.</div>
       </div>
-      <p class="foot">GameTora 한섭 출시 카드 기준 · 풀돌 효과 · 팬 보너스 20% 이상. 기본 정렬은 카카오게임즈 공식 홈페이지의 캐릭터 목록 순서를 따릅니다.</p>
+      <p class="foot">GameTora 한섭 출시 카드 기준 · 풀돌 효과 · 팬 보너스 20% 이상. 레어도순 정렬은 팬 보너스와 레어도를 우선하고, 같으면 공식 캐릭터 순서를 따릅니다.</p>
     </section>
   </section>
 </main>
@@ -156,7 +155,7 @@ function renderSupportCards(){
   const sort=fanSort.value;
   const rows=supportCards.filter(card=>Number(card.fan)>=20).map((card,index)=>({...card,_order:index}));
   rows.sort((a,b)=>{
-    const value=sort==='default'?((officialOrderIndex.get(a.name)??9999)-(officialOrderIndex.get(b.name)??9999)||Number(b.fan)-Number(a.fan)||Number(b.rarityRank)-Number(a.rarityRank)):sort==='rarity'?((Number(b.fan)-Number(a.fan))||(Number(b.rarityRank)-Number(a.rarityRank))||((officialOrderIndex.get(a.name)??9999)-(officialOrderIndex.get(b.name)??9999))):
+    const value=sort==='rarity'?((Number(b.fan)-Number(a.fan))||(Number(b.rarityRank)-Number(a.rarityRank))||((officialOrderIndex.get(a.name)??9999)-(officialOrderIndex.get(b.name)??9999))):
       Number(b[sort]||0)-Number(a[sort]||0);
     return value||a._order-b._order;
   });
