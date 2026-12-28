@@ -156,7 +156,6 @@ function render(){
   processMonthlyRenewal();
   $('manualDouble').checked=state.manualDouble;
   $('monthlyNextRenewal').checked=Boolean(state.monthlyNextRenewal);
-  $('monthly').checked=state.monthly;
   state.monthly=monthlyActive();
   $('monthlyPurchaseDate').value=state.monthlyPurchaseDate||"";
   const monthlyPeriodData=monthlyPeriod(state.monthlyPurchaseDate);
