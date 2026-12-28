@@ -17,6 +17,19 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:var(--panel2);border-radius:14px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:29px;margin-top:3px}.stat em{font-style:normal;font-size:12px;color:var(--muted)}
 .big{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.big strong{font-size:34px}.big span{color:var(--muted);font-size:13px}.track{height:12px;background:#e3ecd7;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b5dc62,#69ad43);border-radius:99px;transition:width .2s}.under{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:14px;cursor:pointer;color:#26351d;background:var(--accent)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{color:#b64e55;border-color:#e8bfc0}.btn:disabled{opacity:.35;cursor:not-allowed}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin:13px 2px 0}.bottom{display:flex;gap:9px;margin-top:12px}.bottom .btn{flex:1;padding:11px;font-size:12px}.notice{min-height:18px;color:var(--green);font-size:12px;margin-top:10px}
+.tabbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px;padding:5px;background:#e8f0dc;border:1px solid var(--line);border-radius:15px}
+.tab-button{border:0;border-radius:11px;padding:12px 8px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.tab-button.active{background:#fff;color:var(--text);box-shadow:0 2px 8px #526b3218}
+.tab-panel{display:none}.tab-panel.active{display:block}
+.sort-controls{display:flex;align-items:center;gap:10px;margin-bottom:14px;font-size:13px;font-weight:700}
+.sort-controls select{flex:1;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--text);font:inherit;font-size:13px}
+.support-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.empty-support{grid-column:1/-1;padding:26px 14px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted);font-size:13px;line-height:1.6}
+.support-card{min-width:0;padding:10px;background:var(--panel2);border:1px solid var(--line);border-radius:14px}
+.support-card img{display:block;width:100%;aspect-ratio:1/1;object-fit:contain;border-radius:9px;background:#fff}
+.support-card strong{display:block;margin-top:8px;font-size:12px;line-height:1.4}
+.support-card .rarity{color:var(--muted);font-size:10px}
+.support-card .bonus-lines{margin-top:6px;color:var(--muted);font-size:10px;line-height:1.6}
 @media(max-width:380px){.card{padding:16px}.stat strong{font-size:25px}.top h1{font-size:21px}.avatar-wrap{flex-basis:124px;width:124px}.avatar{width:124px;height:124px}}
 </style>
 </head>
@@ -30,6 +43,11 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <span class="avatar-hint">이미지 변경</span>
     </div>
   </header>
+  <nav class="tabbar" aria-label="메인 메뉴">
+    <button class="tab-button active" type="button" data-tab="jewelPanel">쥬얼 체크</button>
+    <button class="tab-button" type="button" data-tab="fanPanel">팬수작 추천</button>
+  </nav>
+  <div id="jewelPanel" class="tab-panel active">
   <section class="card">
     <h2>이벤트 설정</h2>
     <div class="checks">
@@ -87,8 +105,60 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
     </div>
     <p class="foot">획득한 쥬얼만 기록해 주세요. 설정과 기록은 이 브라우저에 자동 저장됩니다.</p>
   </section>
+  </div>
+  <section id="fanPanel" class="tab-panel">
+    <section class="card">
+      <h2>팬수작 추천 서포트</h2>
+      <p class="foot" style="margin:0 0 14px">한섭 기준 · 풀돌 효과 · 팬 보너스 20% 이상</p>
+      <div class="sort-controls">
+        <label for="fanSort">정렬 기준</label>
+        <select id="fanSort" aria-label="카드 정렬 기준">
+          <option value="default">팬 보너스순 → 레어도순</option>
+          <option value="race">레이스 보너스순</option>
+          <option value="speed">스피드 보너스순</option>
+          <option value="stamina">스태미나 보너스순</option>
+          <option value="power">파워 보너스순</option>
+          <option value="guts">근성 보너스순</option>
+          <option value="wisdom">지능 보너스순</option>
+        </select>
+      </div>
+      <div id="supportCardList" class="support-grid">
+        <div class="empty-support">서포트 카드 목록을 불러오는 중입니다.</div>
+      </div>
+      <p class="foot">동률인 카드는 기본 목록 순서를 유지합니다. 카드 수치와 공식 카드 목록을 확인해 데이터를 채울 예정입니다.</p>
+    </section>
+  </section>
 </main>
 <script>
+document.querySelectorAll('.tab-button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.tab-button').forEach(item=>item.classList.toggle('active',item===button));
+    document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
+  });
+});
+const fanSort=$('fanSort');
+fanSort.addEventListener('change',()=>renderSupportCards());
+const supportCards=[]; // 공식 한섭 카드 데이터가 추가되면 이 배열을 기준으로 필터·정렬합니다.
+function renderSupportCards(){
+  const list=$('supportCardList');
+  const sort=fanSort.value;
+  const rows=supportCards.filter(card=>Number(card.fan)>=20).map((card,index)=>({...card,_order:index}));
+  rows.sort((a,b)=>{
+    const value=sort==='default'?(Number(b.fan)-Number(a.fan)||Number(b.rarityRank)-Number(a.rarityRank)):
+      Number(b[sort]||0)-Number(a[sort]||0);
+    return value||a._order-b._order;
+  });
+  if(!rows.length){
+    list.innerHTML='<div class="empty-support">표시할 카드 데이터가 아직 없습니다.<br>한섭 카드의 풀돌 보너스를 확인해 목록을 채우겠습니다.</div>';
+    return;
+  }
+  list.innerHTML=rows.map(card=>`<article class="support-card">
+    <img src="${card.image}" alt="${card.name}" loading="lazy">
+    <strong>${card.name}</strong><span class="rarity">${card.rarity}</span>
+    <div class="bonus-lines">팬 보너스 ${card.fan}%<br>레이스 보너스 ${card.race}%<br>초기 스탯 ${card.initialStats||'없음'}</div>
+  </article>`).join('');
+}
+renderSupportCards();
 const DEFAULT_AVATAR="https://media.gametora.com/umamusume/characters/chibi/100801_0011.png";
 const $ = id => document.getElementById(id);
 const profileImage=$('profileImage'), profileImageInput=$('profileImageInput');
