@@ -130,12 +130,19 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
   </section>
 </main>
 <script>
-document.querySelectorAll('.tab-button').forEach(button=>{
-  button.addEventListener('click',()=>{
-    document.querySelectorAll('.tab-button').forEach(item=>item.classList.toggle('active',item===button));
-    document.querySelectorAll('.tab-panel').forEach(panel=>panel.classList.toggle('active',panel.id===button.dataset.tab));
-  });
-});
+const tabButtons=[...document.querySelectorAll('.tab-button')];
+const tabPanels=[...document.querySelectorAll('.tab-panel')];
+function activateTab(tabId){
+  const valid=tabPanels.some(panel=>panel.id===tabId);
+  const selected=valid?tabId:'jewelPanel';
+  tabButtons.forEach(button=>button.classList.toggle('active',button.dataset.tab===selected));
+  tabPanels.forEach(panel=>panel.classList.toggle('active',panel.id===selected));
+  try{localStorage.setItem('uma-jewel-active-tab-v1',selected);}catch(e){}
+}
+let savedTab='jewelPanel';
+try{savedTab=localStorage.getItem('uma-jewel-active-tab-v1')||'jewelPanel';}catch(e){}
+activateTab(savedTab);
+tabButtons.forEach(button=>button.addEventListener('click',()=>activateTab(button.dataset.tab)));
 const $ = id => document.getElementById(id);
 const fanSort=$('fanSort');
 fanSort.addEventListener('change',()=>renderSupportCards());
