@@ -8,18 +8,25 @@
 <style>
 :root{color-scheme:light;--bg:#f5f9ef;--panel:#ffffff;--panel2:#f0f6e7;--text:#293629;--muted:#74816d;--accent:#a9d94d;--green:#5b9f3a;--line:#dce8cf}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:linear-gradient(180deg,#fafff3 0,#f2f7e9 58%,#edf4e3 100%);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;padding:28px 16px}
-main{width:min(100%,520px);margin:0 auto}.top{text-align:center;margin:12px 0 24px}.gem{font-size:34px}.top h1{font-size:24px;margin:7px 0}.top p{color:var(--muted);font-size:13px;margin:0}
+main{width:min(100%,520px);margin:0 auto}.top{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:left;margin:12px 0 24px}.top-copy{min-width:0;flex:1}.gem{font-size:28px}.top h1{font-size:24px;margin:5px 0}.top p{color:var(--muted);font-size:13px;margin:0}.avatar-wrap{flex:0 0 104px;width:104px}.avatar{display:block;width:104px;height:104px;object-fit:cover;border-radius:16px;border:2px solid var(--line);background:#fff;cursor:pointer}.avatar-hint{display:block;text-align:center;color:var(--muted);font-size:10px;margin-top:5px}
 .card{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 8px 24px #526b3212}
 h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:flex;align-items:center;gap:11px;padding:12px 13px;background:var(--panel2);border-radius:12px;cursor:pointer;font-size:14px}.check input{width:18px;height:18px;accent-color:#8fbe3c}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.stat{background:var(--panel2);border-radius:14px;padding:14px}.stat small{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:29px;margin-top:3px}.stat em{font-style:normal;font-size:12px;color:var(--muted)}
 .big{display:flex;justify-content:space-between;align-items:end;margin-bottom:12px}.big strong{font-size:34px}.big span{color:var(--muted);font-size:13px}.track{height:12px;background:#e3ecd7;border-radius:99px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#b5dc62,#69ad43);border-radius:99px;transition:width .2s}.under{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:9px}
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:12px;padding:14px 10px;font-weight:700;font-size:14px;cursor:pointer;color:#26351d;background:var(--accent)}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{color:#b64e55;border-color:#e8bfc0}.btn:disabled{opacity:.35;cursor:not-allowed}.foot{color:var(--muted);font-size:11px;line-height:1.6;margin:13px 2px 0}.bottom{display:flex;gap:9px;margin-top:12px}.bottom .btn{flex:1;padding:11px;font-size:12px}.notice{min-height:18px;color:var(--green);font-size:12px;margin-top:10px}
-@media(max-width:380px){.card{padding:16px}.stat strong{font-size:25px}.top h1{font-size:21px}}
+@media(max-width:380px){.card{padding:16px}.stat strong{font-size:25px}.top h1{font-size:21px}.avatar-wrap{flex-basis:88px;width:88px}.avatar{width:88px;height:88px}}
 </style>
 </head>
 <body>
 <main>
-  <header class="top"><div class="gem">💎</div><h1>육성 쥬얼 체크</h1><p>레이스 보상 쥬얼을 간편하게 기록하세요</p></header>
+  <header class="top">
+    <div class="top-copy"><div class="gem">💎</div><h1>육성 쥬얼 체크</h1><p>레이스 보상 쥬얼을 간편하게 기록하세요</p></div>
+    <div class="avatar-wrap">
+      <img id="profileImage" class="avatar" alt="프로필 이미지" title="눌러서 이미지 변경">
+      <input id="profileImageInput" type="file" accept="image/*" hidden>
+      <span class="avatar-hint">이미지 변경</span>
+    </div>
+  </header>
   <section class="card">
     <h2>이벤트 설정</h2>
     <div class="checks">
@@ -79,7 +86,32 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
   </section>
 </main>
 <script>
+const DEFAULT_AVATAR="https://umamusume.wikiru.jp/attach2/EFBCBBE383AFE382A4E383ABE38389E38388E38383E38397E382AEE382A2EFBCBDE382A6E382AAE38383E382AB_EFBCBBE383AFE382A4E383ABE38389E38388E38383E38397E382AEE382A2EFBCBDE382A6E382AAE38383E383AB_EFBCBBE383AFE382A4E383ABE38389E38388E38383E38397E382AEE382A2EFBCBDE382A6E382AAE38383E383AB5F6D696E695F302E706E67.png";
 const $ = id => document.getElementById(id);
+const profileImage=$('profileImage'), profileImageInput=$('profileImageInput');
+try{profileImage.src=localStorage.getItem('uma-jewel-avatar-v1')||DEFAULT_AVATAR;}catch(e){profileImage.src=DEFAULT_AVATAR;}
+profileImage.addEventListener('click',()=>profileImageInput.click());
+profileImageInput.addEventListener('change',()=>{
+  const file=profileImageInput.files&&profileImageInput.files[0];
+  if(!file)return;
+  if(!file.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const image=new Image();
+    image.onload=()=>{
+      const canvas=document.createElement('canvas'), size=320;
+      canvas.width=size;canvas.height=size;
+      const ctx=canvas.getContext('2d'), scale=Math.max(size/image.width,size/image.height);
+      const w=image.width*scale,h=image.height*scale;
+      ctx.drawImage(image,(size-w)/2,(size-h)/2,w,h);
+      const data=canvas.toDataURL('image/jpeg',0.82);
+      try{localStorage.setItem('uma-jewel-avatar-v1',data);profileImage.src=data;}
+      catch(e){alert('이미지를 저장하지 못했습니다. 더 작은 이미지를 선택해 주세요.');}
+    };
+    image.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+});
 let state = {manualDouble:false,monthly:false,monthlyPurchaseDate:"",monthlyNextRenewal:false,total:0,races:0,history:[],dailyKey:null};
 let campaign = {status:"unknown",active:false};
 try { const saved=JSON.parse(localStorage.getItem('uma-jewel-check-v1')); if(saved) state={...state,...saved}; } catch(e){}
