@@ -5,5 +5,14 @@
   "end_kst": "2027-01-18T11:59:00+09:00",
   "source_url": "https://pf.kakao.com/_DzxjIb/contents/posts/115369956",
   "last_checked_utc": "2027-01-01T07:29:50.441721+00:00",
-  "note": "자동 확인 실패. 자동 적용하지 않습니다. 오류: 공개 공지에서 캠페인명과 기간을 찾지 못했습니다."
+  "note": "공지 확인 실패 시 마지막 저장 기간을 유지합니다.",
+  "new_year_event": {
+    "enabled": false,
+    "start_kst": null,
+    "end_kst": null,
+    "source_url": null,
+    "note": "한섭 신년 이벤트 공식 공지 확인 후 기간을 입력합니다. 기간 외에는 항목을 숨깁니다."
+  },
+  "check_status": "failed",
+  "next_check_days": 3
 }
