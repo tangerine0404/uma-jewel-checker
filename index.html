@@ -259,7 +259,7 @@ function safeCount(value){const n=Number(value);return Number.isFinite(n)?Math.m
 function winRate(w,l){const total=w+l;return total?(w/total*100).toFixed(1)+'%':'—';}
 function renderTeamStats(){
   const recent=teamView.value==='recent';
-  const overall=recent?teamStats.recent:teamStats.overall;
+  const overall=teamStats.overall;
   $('teamOverallRate').textContent=winRate(safeCount(overall.wins),safeCount(overall.losses));
   $('teamOverallRecord').textContent=safeCount(overall.wins)+'승 '+safeCount(overall.losses)+'패';
   $('teamRecentRate').textContent=winRate(safeCount(teamStats.recent.wins),safeCount(teamStats.recent.losses));
