@@ -30,6 +30,35 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
 .support-card strong{display:block;margin-top:8px;font-size:12px;line-height:1.4}
 .support-card .rarity{color:var(--muted);font-size:10px}.support-card .card-title{display:block;margin-top:2px;color:var(--muted);font-size:10px;line-height:1.3}
 .support-card .bonus-lines{margin-top:6px;color:var(--muted);font-size:10px;line-height:1.6}
+
+.team-overall-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.team-overall-box{background:var(--panel2);border-radius:14px;padding:13px}
+.team-overall-box small{display:block;color:var(--muted);font-size:12px}
+.team-overall-box strong{display:block;font-size:28px;margin:3px 0}
+.team-record-edit{display:flex;gap:6px;align-items:center;margin-top:8px}
+.team-record-edit label{flex:1;min-width:0;color:var(--muted);font-size:10px}
+.team-record-edit input{display:block;width:100%;min-width:0;margin-top:3px;padding:7px 5px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--text);font:inherit;font-size:12px}
+.team-view{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--text);font:inherit;margin:0 0 12px}
+.team-distance-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.team-distance{min-width:0;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 4px}
+.team-distance h3{font-size:clamp(10px,2.4vw,14px);text-align:center;margin:3px 0 9px;padding:7px 1px;background:linear-gradient(110deg,#65bd22,#a5df36);color:#fff;border-radius:8px}
+.team-member{min-width:0;text-align:center;padding:5px 1px 8px;border-bottom:1px solid var(--line)}
+.team-member:last-child{border-bottom:0}
+.team-avatar{display:block;position:relative;width:100%;aspect-ratio:1/1;max-width:100px;margin:0 auto 5px;cursor:pointer}
+.team-avatar img{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%;border:2px solid #e8d18a;background:#f5f7f1}
+.team-avatar input{display:none}
+.team-avatar .avatar-empty{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border:2px dashed #cbd8bd;border-radius:50%;background:#f4f7ef;color:var(--muted);font-size:10px;line-height:1.3}
+.team-member-rate{font-size:clamp(12px,2.7vw,17px);font-weight:800;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
+.team-member-record{font-size:clamp(9px,2vw,11px);color:var(--muted);white-space:nowrap;margin:2px 0 5px}
+.team-member .team-record-edit{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px}
+.team-member .team-record-edit label{font-size:9px}
+.team-member .team-record-edit input{font-size:10px;padding:5px 2px;text-align:center}
+.team-distance-summary{text-align:center;background:var(--panel2);border-radius:8px;padding:7px 2px;margin-top:7px}
+.team-distance-summary strong{display:block;font-size:13px;color:var(--green)}
+.team-distance-summary small{font-size:9px;color:var(--muted)}
+.team-help{font-size:11px;line-height:1.6;color:var(--muted);margin:10px 2px 0}
+@media(max-width:430px){.team-distance-grid{gap:4px}.team-distance{padding:4px 2px}.team-member{padding:4px 0 7px}.team-distance h3{font-size:10px}.team-record-edit{gap:4px}.team-overall-box{padding:10px}.team-overall-box strong{font-size:24px}}
+
 @media(max-width:600px){.support-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.support-card{padding:7px}.support-card strong{font-size:11px}.support-card .bonus-lines{font-size:9px;line-height:1.5}}\n@media(max-width:380px){.card{padding:16px}.stat strong{font-size:25px}.top h1{font-size:21px}.avatar-wrap{flex-basis:124px;width:124px}.avatar{width:124px;height:124px}}
 </style>
 </head>
@@ -46,6 +75,7 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
   <nav class="tabbar" aria-label="메인 메뉴">
     <button class="tab-button active" type="button" data-tab="jewelPanel">쥬얼 체크</button>
     <button class="tab-button" type="button" data-tab="fanPanel">팬수작 추천</button>
+    <button class="tab-button" type="button" data-tab="teamPanel">팀레 승률</button>
   </nav>
   <div id="jewelPanel" class="tab-panel active">
   <section class="card">
@@ -135,6 +165,37 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       <p class="foot">GameTora 한섭 출시 카드 기준 · 풀돌 효과 · 팬 보너스 20% 이상. 레어도순 정렬은 팬 보너스 30%를 먼저 표시한 뒤 레어도와 공식 캐릭터 순서를 따릅니다. 그룹/관계자 카드는 같은 레어도 내에서 가장 아래에 표시됩니다.</p>
     </section>
   </section>
+
+  <section id="teamPanel" class="tab-panel">
+    <section class="card">
+      <h2>팀 레이스 승률</h2>
+      <select id="teamStatsView" class="team-view" aria-label="승률 기록 보기">
+        <option value="total">누적 기록</option>
+        <option value="recent">최근 100경기</option>
+      </select>
+      <div class="team-overall-grid">
+        <div class="team-overall-box">
+          <small>전체 승률</small><strong id="teamOverallRate">0.0%</strong>
+          <div id="teamOverallRecord" style="font-size:11px;color:var(--muted)">0승 0패</div>
+          <div class="team-record-edit">
+            <label>승<input id="teamWins" type="number" min="0" step="1" inputmode="numeric"></label>
+            <label>패<input id="teamLosses" type="number" min="0" step="1" inputmode="numeric"></label>
+          </div>
+        </div>
+        <div class="team-overall-box">
+          <small>최근 100경기 승률</small><strong id="teamRecentRate">0.0%</strong>
+          <div id="teamRecentRecord" style="font-size:11px;color:var(--muted)">0승 0패</div>
+          <div class="team-record-edit">
+            <label>승<input id="teamRecentWins" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+            <label>패<input id="teamRecentLosses" type="number" min="0" max="100" step="1" inputmode="numeric"></label>
+          </div>
+        </div>
+      </div>
+      <div class="team-distance-grid" id="teamDistanceGrid"></div>
+      <p class="team-help">캐릭터 이미지를 누르면 초상화를 등록하거나 바꿀 수 있습니다. 승·패 횟수는 직접 입력해 주세요. 거리별 승률은 해당 거리 3명의 기록을 합산해 계산합니다. 입력한 기록과 이미지는 이 브라우저에 저장됩니다.</p>
+    </section>
+  </section>
+
 </main>
 <script>
 const tabButtons=[...document.querySelectorAll('.tab-button')];
@@ -177,6 +238,74 @@ function renderSupportCards(){
   </article>`).join('');
 }
 renderSupportCards();
+
+const TEAM_STATS_KEY='uma-team-stats-v1';
+const TEAM_DISTANCES=['단거리','마일','중거리','장거리','더트'];
+function emptyTeamStats(){
+  return {overall:{wins:0,losses:0},recent:{wins:0,losses:0},characters:Array.from({length:15},()=>({wins:0,losses:0,recentWins:0,recentLosses:0,image:''}))};
+}
+let teamStats=emptyTeamStats();
+try{
+  const savedTeam=JSON.parse(localStorage.getItem(TEAM_STATS_KEY)||'null');
+  if(savedTeam){
+    teamStats={...emptyTeamStats(),...savedTeam};
+    teamStats.overall={...emptyTeamStats().overall,...(savedTeam.overall||{})};
+    teamStats.recent={...emptyTeamStats().recent,...(savedTeam.recent||{})};
+    teamStats.characters=Array.from({length:15},(_,i)=>({...emptyTeamStats().characters[i],...(savedTeam.characters?.[i]||{})}));
+  }
+}catch(e){}
+const teamView=$('teamStatsView');
+function safeCount(value){const n=Number(value);return Number.isFinite(n)?Math.max(0,Math.floor(n)):0;}
+function winRate(w,l){const total=w+l;return total?(w/total*100).toFixed(1)+'%':'—';}
+function renderTeamStats(){
+  const recent=teamView.value==='recent';
+  const overall=recent?teamStats.recent:teamStats.overall;
+  $('teamOverallRate').textContent=winRate(safeCount(overall.wins),safeCount(overall.losses));
+  $('teamOverallRecord').textContent=safeCount(overall.wins)+'승 '+safeCount(overall.losses)+'패';
+  $('teamRecentRate').textContent=winRate(safeCount(teamStats.recent.wins),safeCount(teamStats.recent.losses));
+  $('teamRecentRecord').textContent=safeCount(teamStats.recent.wins)+'승 '+safeCount(teamStats.recent.losses)+'패';
+  $('teamWins').value=teamStats.overall.wins;
+  $('teamLosses').value=teamStats.overall.losses;
+  $('teamRecentWins').value=teamStats.recent.wins;
+  $('teamRecentLosses').value=teamStats.recent.losses;
+  const grid=$('teamDistanceGrid');
+  grid.innerHTML=TEAM_DISTANCES.map((distance,d)=> {
+    const members=teamStats.characters.slice(d*3,d*3+3);
+    const sum=members.reduce((acc,m)=>{const w=safeCount(recent?m.recentWins:m.wins),l=safeCount(recent?m.recentLosses:m.losses);acc.w+=w;acc.l+=l;return acc;},{w:0,l:0});
+    return '<section class="team-distance"><h3>'+distance+'</h3>'+members.map((m,j)=>{
+      const index=d*3+j,w=safeCount(recent?m.recentWins:m.wins),l=safeCount(recent?m.recentLosses:m.losses);
+      const avatar=m.image?'<img src="'+m.image+'" alt="캐릭터 초상화">':'<span class="avatar-empty">이미지<br>추가</span>';
+      return '<article class="team-member"><label class="team-avatar" title="초상화 등록/변경">'+avatar+'<input type="file" accept="image/*" data-team-image="'+index+'"></label><div class="team-member-rate">'+winRate(w,l)+'</div><div class="team-member-record">'+w+'승 '+l+'패</div><div class="team-record-edit"><label>승<input type="number" min="0" step="1" inputmode="numeric" value="'+(recent?m.recentWins:m.wins)+'" data-team-char="'+index+'" data-team-field="'+(recent?'recentWins':'wins')+'"></label><label>패<input type="number" min="0" step="1" inputmode="numeric" value="'+(recent?m.recentLosses:m.losses)+'" data-team-char="'+index+'" data-team-field="'+(recent?'recentLosses':'losses')+'"></label></div></article>';
+    }).join('')+'<div class="team-distance-summary"><strong>'+winRate(sum.w,sum.l)+'</strong><small>'+sum.w+'승 '+sum.l+'패</small></div></section>';
+  }).join('');
+}
+function saveTeamStats(){try{localStorage.setItem(TEAM_STATS_KEY,JSON.stringify(teamStats));}catch(e){alert('저장 공간이 부족해 기록을 저장하지 못했습니다. 초상화 이미지를 더 작게 선택해 주세요.');}}
+teamView.addEventListener('change',renderTeamStats);
+['teamWins','teamLosses','teamRecentWins','teamRecentLosses'].forEach(id=>$(id).addEventListener('change',e=>{
+  const key=id==='teamWins'?'wins':id==='teamLosses'?'losses':id==='teamRecentWins'?'wins':'losses';
+  const group=id.startsWith('teamRecent')?'recent':'overall';
+  teamStats[group][key]=safeCount(e.target.value);saveTeamStats();renderTeamStats();
+}));
+$('teamDistanceGrid').addEventListener('change',e=>{
+  const fileInput=e.target.closest('input[data-team-image]');
+  if(fileInput){
+    const file=fileInput.files&&fileInput.files[0];if(!file)return;
+    if(!file.type.startsWith('image/')){alert('이미지 파일을 선택해 주세요.');return;}
+    const reader=new FileReader();
+    reader.onload=()=>{const img=new Image();img.onload=()=>{
+      const canvas=document.createElement('canvas'),max=240,scale=Math.min(1,max/Math.max(img.width,img.height));
+      canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      teamStats.characters[Number(fileInput.dataset.teamImage)].image=canvas.toDataURL('image/jpeg',0.82);
+      saveTeamStats();renderTeamStats();
+    };img.src=reader.result;};
+    reader.readAsDataURL(file);return;
+  }
+  const input=e.target.closest('input[data-team-char]');
+  if(input){const member=teamStats.characters[Number(input.dataset.teamChar)];member[input.dataset.teamField]=safeCount(input.value);saveTeamStats();renderTeamStats();}
+});
+renderTeamStats();
+
 const DEFAULT_AVATAR="https://media.gametora.com/umamusume/characters/chibi/100801_0011.png";
 const profileImage=$('profileImage'), profileImageInput=$('profileImageInput');
 try{profileImage.src=localStorage.getItem('uma-jewel-avatar-v3')||DEFAULT_AVATAR;}catch(e){profileImage.src=DEFAULT_AVATAR;}
