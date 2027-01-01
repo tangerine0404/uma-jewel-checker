@@ -57,6 +57,13 @@ h2{font-size:15px;margin:0 0 15px}.checks{display:grid;gap:12px}.check{display:f
       </div>
       <div id="autoDetail" style="font-size:12px;color:var(--muted);margin-top:6px">공식 공지의 개최 기간을 확인합니다.</div>
     </div>
+    <div id="newYearBonusPanel" class="check" style="display:none;cursor:default">
+      <b>신년 이벤트 보너스</b>
+      <label style="display:flex;align-items:center;gap:9px;margin-top:10px;cursor:pointer">
+        <input id="newYearBonus" type="checkbox" style="width:18px;height:18px"> 신년 운세 보너스 적용
+      </label>
+      <div id="newYearBonusInfo" style="font-size:12px;color:var(--muted);margin-top:7px">체크하면 72시간 동안 적용됩니다.</div>
+    </div>
     <label class="check"><input id="manualDouble" type="checkbox"> 2배 이벤트 수동 적용 (자동 확인이 안 될 때)</label>
       <div class="check" style="display:block;cursor:default">
         <b>먼슬리 우마 구매일</b>
@@ -191,7 +198,7 @@ profileImageInput.addEventListener('change',()=>{
   };
   reader.readAsDataURL(file);
 });
-let state = {manualDouble:false,monthly:false,monthlyPurchaseDate:"",monthlyNextRenewal:false,total:0,races:0,history:[],dailyKey:null};
+let state = {manualDouble:false,monthly:false,monthlyPurchaseDate:"",monthlyNextRenewal:false,newYearBonusStart:null,total:0,races:0,history:[],dailyKey:null};
 let campaign = {status:"unknown",active:false};
 try { const saved=JSON.parse(localStorage.getItem('uma-jewel-check-v1')); if(saved) state={...state,...saved}; } catch(e){}
 function kstDailyKey(){
@@ -244,8 +251,9 @@ function monthlyDateLabel(period){
   return d.toISOString().slice(0,10).replaceAll("-",".");
 }
 function doubleActive(){return Boolean(campaign.active || state.manualDouble)}
-function reward(){return 5*(1+Number(doubleActive())+Number(state.monthly))}
-function cap(){return 100*(1+Number(doubleActive()||state.monthly)+Number(doubleActive()&&state.monthly))}
+function newYearBonusActive(){return Boolean(state.newYearBonusStart && Date.now()>=state.newYearBonusStart && Date.now()<state.newYearBonusStart+72*60*60*1000)}
+function reward(){return 5*(1+Number(doubleActive())+Number(state.monthly)+2*Number(newYearBonusActive()))}
+function cap(){return 100*(1+Number(doubleActive())+Number(state.monthly)+2*Number(newYearBonusActive()))}
 function save(){try{localStorage.setItem('uma-jewel-check-v1',JSON.stringify(state))}catch(e){}}
 function processMonthlyRenewal(){
   const period=monthlyPeriod(state.monthlyPurchaseDate);
@@ -286,14 +294,21 @@ function render(){
     monthlyInfo.style.color="var(--muted)";
   }
   const status=$('autoStatus'), detail=$('autoDetail');
-  if(campaign.status==="ok"){
-    status.textContent=campaign.active?"이벤트 진행 중":"진행 중인 이벤트 없음";
+  if(campaign.start_kst && campaign.end_kst){
+    status.textContent=campaign.active?(campaign.check_status==="failed"?"진행 중 · 최근 확인 실패":"이벤트 진행 중"):(Date.now()<Date.parse(campaign.start_kst)?"이벤트 예정":"진행 중인 이벤트 없음");
     status.style.color=campaign.active?"var(--green)":"var(--muted)";
-    detail.textContent=campaign.title ? `${campaign.title} · ${campaign.start_kst||""} ~ ${campaign.end_kst||""}` : "공식 공지 확인 완료";
+    detail.textContent=`${campaign.title||"「육성」 보상 2배 캠페인"} · ${campaign.start_kst} ~ ${campaign.end_kst}${campaign.check_status==="failed"?" · 저장된 일정 유지 중":""}`;
   } else {
-    status.textContent="자동 확인 실패";
-    status.style.color="#ffbf80";
-    detail.textContent="공식 공지에 접근하지 못했습니다. 필요하면 아래 수동 설정을 사용하세요.";
+    status.textContent="일정 확인 필요"; status.style.color="#ffbf80";
+    detail.textContent="아직 확인된 일정이 없습니다. 기존 저장 일정은 확인 실패로 삭제하지 않습니다.";
+  }
+  const ny=campaign.new_year_event||{}, ns=Date.parse(ny.start_kst||""), ne=Date.parse(ny.end_kst||"");
+  const nyVisible=Boolean(ny.enabled&&Number.isFinite(ns)&&Number.isFinite(ne)&&Date.now()>=ns&&Date.now()<=ne);
+  $('newYearBonusPanel').style.display=nyVisible?"block":"none";
+  $('newYearBonus').checked=newYearBonusActive();
+  if(nyVisible){
+    const remain=Math.max(0,72*3600000-(Date.now()-Number(state.newYearBonusStart||0)));
+    $('newYearBonusInfo').textContent=newYearBonusActive()?`적용 중 · 남은 시간 ${Math.floor(remain/3600000)}시간 ${Math.floor(remain%3600000/60000)}분`:"체크하면 지금부터 72시간 동안 적용됩니다.";
   }
   const r=reward(),c=cap(),left=Math.max(0,c-state.total),pct=Math.min(100,state.total/c*100);
   $('reward').textContent=r;$('cap').textContent=c;$('won').textContent=`💎 쥬얼 획득 (+${r})`;
@@ -308,15 +323,19 @@ function record(amount){
   $('notice').textContent=amount?`${amount}쥬얼을 기록했습니다.`:'쥬얼 미획득 레이스를 기록했습니다.';render();
 }
 $('manualDouble').addEventListener('change',e=>{state.manualDouble=e.target.checked;render()});
+$('newYearBonus').addEventListener('change',e=>{
+  state.newYearBonusStart=e.target.checked?Date.now():null;
+  save();render();
+});
+setInterval(()=>{if(state.newYearBonusStart && Date.now()>=state.newYearBonusStart+72*60*60*1000){state.newYearBonusStart=null;save();render();}else if(newYearBonusActive())render();},60000);
+
 async function loadCampaign(){
   try{
     const response=await fetch('./campaign.json?ts='+Date.now(),{cache:'no-store'});
     if(!response.ok) throw new Error('campaign data unavailable');
     const data=await response.json();
-    if(data.status!=="ok" || !data.start_kst || !data.end_kst) throw new Error('campaign data incomplete');
-    const now=Date.now(), start=Date.parse(data.start_kst), end=Date.parse(data.end_kst);
-    if(!Number.isFinite(start)||!Number.isFinite(end)) throw new Error('invalid campaign dates');
-    campaign={...data,active:now>=start&&now<=end};
+    const now=Date.now(), start=Date.parse(data.start_kst||""), end=Date.parse(data.end_kst||"");
+    campaign={...data,active:Number.isFinite(start)&&Number.isFinite(end)&&now>=start&&now<=end};
   }catch(err){campaign={status:"unknown",active:false};}
   render();
 }
